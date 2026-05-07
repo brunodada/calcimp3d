@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Impressão 3D</title>
+
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #111827;
+      --primary-hover: #000000;
+      --soft: #f9fafb;
+      --success: #ecfdf5;
+      --success-border: #a7f3d0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 30px;
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: auto;
+      background: var(--card);
+      padding: 30px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      margin: 0;
+      text-align: center;
+      font-size: 30px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin: 10px 0 30px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 28px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cfd4dc;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    button {
+      margin-top: 28px;
+      width: 100%;
+      padding: 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    .resultado {
+      margin-top: 30px;
+      padding: 24px;
+      background: var(--soft);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .resultado-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .linha {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 11px 0;
+      font-size: 16px;
+    }
+
+    .linha span {
+      color: #374151;
+    }
+
+    .linha strong {
+      text-align: right;
+    }
+
+    .total {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--success);
+      border: 1px solid var(--success-border);
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .aviso {
+      margin-top: 15px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .grid,
+      .resultado-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 14px;
+      }
+
+      .container {
+        padding: 20px;
+      }
+
+      .grid,
+      .resultado-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .total {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Calculadora de Impressão 3D</h1>
+    <p class="subtitle">Calcule material, energia, máquina, mão de obra, falhas, acabamento, envio, desconto e lucro.</p>
+
+    <h2>Dados da peça</h2>
+    <div class="grid">
+      <div>
+        <label for="pesoPeca">Peso da peça em gramas</label>
+        <input type="number" id="pesoPeca" value="80" min="0" step="0.01">
+      </div>
+
+      <div>
+        <label for="quantidade">Quantidade de peças</label>
+        <input type="number" id="quantidade" value="1" min="1" step="1">
+      </div>
+
+      <div>
+        <label for="horasImpressao">Tempo total de impressão em horas</label>
+        <input type="number" id="horasImpressao" value="6" min="0" step="0.1">
+        <small>Use o tempo total do lote, não por peça.</small>
+      </div>
+    </div>
+
+    <h2>Material</h2>
+    <div class="grid">
+      <div>
+        <label for="tipoMaterial">Tipo de material</label>
+        <select id="tipoMaterial" onchange="atualizarMaterial()">
+          <option value="PLA" data-preco="100" data-peso="1000">PLA</option>
+          <option value="PETG" data-preco="120" data-peso="1000">PETG</option>
+          <option value="ABS" data-preco="115" data-peso="1000">ABS</option>
+          <option value="TPU" data-preco="180" data-peso="1000">TPU</option>
+          <option value="RESINA" data-preco="160" data-peso="1000">Resina</option>
+          <option value="PERSONALIZADO" data-preco="100" data-peso="1000">Personalizado</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="precoMaterial">Preço do material R$</label>
+        <input type="number" id="precoMaterial" value="100" min="0" step="0.01">
+      </div>
+
+      <div>
+        <label for="pesoMaterial">Peso/volume do material</label>
+        <input type="number" id="pesoMaterial" value="1000" min="1" step="1">
+        <small>Para filamento: gramas do rolo. Para resina: ml ou g, mantendo a mesma unidade.</small>
+      </div>
+    </div>
+
+    <h2>Custos operacionais</h2>
+    <div class="grid">
+      <div>
+        <label for="potenciaWatts">Potência da impressora em watts</label>
+        <input type="number" id="potenciaWatts" value="150" min="0" step="1">
+      </div>
+
+      <div>
+        <label for="precoKwh">Preço do kWh R$</label>
+        <input type="number" id="precoKwh" value="0.90" min="0" step="0.01">
+      </div>
+
+      <div>
+        <label for="custoHoraMaquina">Custo por hora da máquina R$</label>
+        <input type="number" id="custoHoraMaquina" value="2.00" min="0" step="0.01">
+        <small>Use para desgaste, manutenção e depreciação.</small>
+      </div>
+
+      <div>
+        <label for="horasTrabalho">Horas de mão de obra</label>
+        <input type="number" id="horasTrabalho" value="0.5" min="0" step="0.1">
+      </div>
+
+      <div>
+        <label for="valorHoraTrabalho">Valor da hora de trabalho R$</label>
+        <input type="number" id="valorHoraTrabalho" value="30" min="0" step="0.01">
+      </div>
+
+      <div>
+        <label for="taxaFalha">Taxa de falha %</label>
+        <input type="number" id="taxaFalha" value="10" min="0" step="1">
+        <small>Reserva para perdas, testes e impressões que dão errado.</small>
+      </div>
+    </div>
+
+    <h2>Custos adicionais</h2>
+    <div class="grid">
+      <div>
+        <label for="custoEmbalagem">Custo de embalagem R$</label>
+        <input type="number" id="custoEmbalagem" value="3" min="0" step="0.01">
+      </div>
+
+      <div>
+        <label for="custoAcabamento">Custo de acabamento R$</label>
+        <input type="number" id="custoAcabamento" value="5" min="0" step="0.01">
+        <small>Lixa, pintura, cola, primer, suporte removido etc.</small>
+      </div>
+
+      <div>
+        <label for="custoEnvio">Custo de envio R$</label>
+        <input type="number" id="custoEnvio" value="0" min="0" step="0.01">
+      </div>
+    </div>
+
+    <h2>Preço final</h2>
+    <div class="grid">
+      <div>
+        <label for="margemLucro">Margem de lucro %</label>
+        <input type="number" id="margemLucro" value="50" min="0" step="1">
+      </div>
+
+      <div>
+        <label for="descontoVolume">Desconto por volume %</label>
+        <input type="number" id="descontoVolume" value="0" min="0" max="100" step="1">
+      </div>
+
+      <div>
+        <label for="precoMinimo">Preço mínimo do pedido R$</label>
+        <input type="number" id="precoMinimo" value="20" min="0" step="0.01">
+      </div>
+    </div>
+
+    <button onclick="calcular()">Calcular preço</button>
+
+    <section class="resultado" id="resultado">
+      <div class="resultado-grid">
+        <div>
+          <h2>Resumo dos custos</h2>
+
+          <div class="linha">
+            <span>Material:</span>
+            <strong id="custoMaterial"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Energia:</span>
+            <strong id="custoEnergia"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Máquina:</span>
+            <strong id="custoMaquina"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Mão de obra:</span>
+            <strong id="custoMaoObra"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Embalagem:</span>
+            <strong id="valorEmbalagem"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Acabamento:</span>
+            <strong id="valorAcabamento"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Envio:</span>
+            <strong id="valorEnvio"></strong>
+          </div>
+        </div>
+
+        <div>
+          <h2>Formação do preço</h2>
+
+          <div class="linha">
+            <span>Subtotal:</span>
+            <strong id="subtotal"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Reserva para falhas:</span>
+            <strong id="valorFalha"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Custo total:</span>
+            <strong id="custoTotal"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Lucro:</span>
+            <strong id="lucro"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Desconto:</span>
+            <strong id="desconto"></strong>
+          </div>
+
+          <div class="linha total">
+            <span>Preço final:</span>
+            <strong id="precoFinal"></strong>
+          </div>
+
+          <div class="linha">
+            <span>Preço por peça:</span>
+            <strong id="precoPorPeca"></strong>
+          </div>
+
+          <div class="aviso" id="avisoMinimo">
+            O preço mínimo do pedido foi aplicado.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function pegarValor(id) {
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function atualizarMaterial() {
+      const select = document.getElementById('tipoMaterial');
+      const opcao = select.options[select.selectedIndex];
+
+      if (select.value !== 'PERSONALIZADO') {
+        document.getElementById('precoMaterial').value = opcao.dataset.preco;
+        document.getElementById('pesoMaterial').value = opcao.dataset.peso;
+      }
+
+      calcular();
+    }
+
+    function calcular() {
+      const pesoPeca = pegarValor('pesoPeca');
+      const quantidade = Math.max(1, pegarValor('quantidade'));
+      const precoMaterial = pegarValor('precoMaterial');
+      const pesoMaterial = pegarValor('pesoMaterial');
+      const horasImpressao = pegarValor('horasImpressao');
+
+      const potenciaWatts = pegarValor('potenciaWatts');
+      const precoKwh = pegarValor('precoKwh');
+      const custoHoraMaquina = pegarValor('custoHoraMaquina');
+      const horasTrabalho = pegarValor('horasTrabalho');
+      const valorHoraTrabalho = pegarValor('valorHoraTrabalho');
+
+      const taxaFalha = pegarValor('taxaFalha');
+      const custoEmbalagem = pegarValor('custoEmbalagem');
+      const custoAcabamento = pegarValor('custoAcabamento');
+      const custoEnvio = pegarValor('custoEnvio');
+
+      const margemLucro = pegarValor('margemLucro');
+      const descontoVolume = pegarValor('descontoVolume');
+      const precoMinimo = pegarValor('precoMinimo');
+
+      if (pesoMaterial <= 0) {
+        alert('O peso ou volume do material precisa ser maior que zero.');
+        return;
+      }
+
+      const pesoTotal = pesoPeca * quantidade;
+      const precoPorGrama = precoMaterial / pesoMaterial;
+
+      const custoMaterial = pesoTotal * precoPorGrama;
+
+      const potenciaKw = potenciaWatts / 1000;
+      const custoEnergia = potenciaKw * horasImpressao * precoKwh;
+
+      const custoMaquina = horasImpressao * custoHoraMaquina;
+
+      const custoMaoObra = horasTrabalho * valorHoraTrabalho;
+
+      const subtotal =
+        custoMaterial +
+        custoEnergia +
+        custoMaquina +
+        custoMaoObra +
+        custoEmbalagem +
+        custoAcabamento +
+        custoEnvio;
+
+      const valorFalha = subtotal * (taxaFalha / 100);
+
+      const custoTotal = subtotal + valorFalha;
+
+      const lucro = custoTotal * (margemLucro / 100);
+
+      const precoAntesDesconto = custoTotal + lucro;
+
+      const desconto = precoAntesDesconto * (descontoVolume / 100);
+
+      const precoComDesconto = precoAntesDesconto - desconto;
+
+      const precoFinal = Math.max(precoComDesconto, precoMinimo);
+
+      const precoPorPeca = precoFinal / quantidade;
+
+      document.getElementById('custoMaterial').innerText = formatarMoeda(custoMaterial);
+      document.getElementById('custoEnergia').innerText = formatarMoeda(custoEnergia);
+      document.getElementById('custoMaquina').innerText = formatarMoeda(custoMaquina);
+      document.getElementById('custoMaoObra').innerText = formatarMoeda(custoMaoObra);
+      document.getElementById('valorEmbalagem').innerText = formatarMoeda(custoEmbalagem);
+      document.getElementById('valorAcabamento').innerText = formatarMoeda(custoAcabamento);
+      document.getElementById('valorEnvio').innerText = formatarMoeda(custoEnvio);
+
+      document.getElementById('subtotal').innerText = formatarMoeda(subtotal);
+      document.getElementById('valorFalha').innerText = formatarMoeda(valorFalha);
+      document.getElementById('custoTotal').innerText = formatarMoeda(custoTotal);
+      document.getElementById('lucro').innerText = formatarMoeda(lucro);
+      document.getElementById('desconto').innerText = formatarMoeda(desconto);
+      document.getElementById('precoFinal').innerText = formatarMoeda(precoFinal);
+      document.getElementById('precoPorPeca').innerText = formatarMoeda(precoPorPeca);
+
+      const avisoMinimo = document.getElementById('avisoMinimo');
+      avisoMinimo.style.display = precoComDesconto < precoMinimo ? 'block' : 'none';
+    }
+
+    const campos = document.querySelectorAll('input, select');
+
+    campos.forEach(function(campo) {
+      campo.addEventListener('input', calcular);
+      campo.addEventListener('change', calcular);
+    });
+
+    calcular();
+  </script>
+</body>
+</html>
